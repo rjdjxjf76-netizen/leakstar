@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEAKSTAR VI — GTA 6 Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C8A96E;
+  --gold2:#E8C98A;
+  --bg:#09090B;
+  --bg2:#111113;
+  --bg3:#18181B;
+  --bg4:#1E1E22;
+  --line:rgba(255,255,255,0.06);
+  --line2:rgba(200,169,110,0.18);
+  --t:#F4F0E8;
+  --muted:#6B6860;
+  --muted2:#3A3A3E;
+  --green:#4ADE80;
+  --blue:#60A5FA;
+  --red:#F87171;
+  --purple:#C084FC;
+  --mono:'Space Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --disp:'Syne',sans-serif;
+  --nh:60px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+/* CURSOR */
+#CX,#CXR{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#CX{width:5px;height:5px;background:var(--gold);transition:width .1s,height .1s}
+#CXR{width:24px;height:24px;border:1px solid rgba(200,169,110,0.4);transition:all .08s linear}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;height:var(--nh);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;transition:background .3s,border-color .3s}
+nav.on{background:rgba(9,9,11,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--disp);font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--t);display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-mark{width:28px;height:28px;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:14px;height:14px}
+.logo-sub{font-family:var(--mono);font-size:.55rem;font-weight:400;color:var(--gold);letter-spacing:.12em}
+.nav-links{display:flex;list-style:none;gap:0}
+.nav-links li span{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 14px;display:block;cursor:pointer;transition:color .18s}
+.nav-links li span:hover,.nav-links li span.on{color:var(--t)}
+.nav-cta{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--gold);padding:7px 16px;cursor:pointer;border:1px solid var(--gold2);transition:all .2s}
+.nav-cta:hover{background:var(--gold);color:#000}
+
+/* PAGES */
+.pg{display:none;min-height:100vh;padding-top:var(--nh)}
+.pg.on{display:block}
+.pg.ani{animation:pgi .35s cubic-bezier(.25,.46,.45,.94) forwards}
+@keyframes pgi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:translateY(0)}
+.sg>*{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.sg.in>*:nth-child(1){opacity:1;transform:none;transition-delay:.04s}
+.sg.in>*:nth-child(2){opacity:1;transform:none;transition-delay:.1s}
+.sg.in>*:nth-child(3){opacity:1;transform:none;transition-delay:.16s}
+.sg.in>*:nth-child(4){opacity:1;transform:none;transition-delay:.22s}
+.sg.in>*:nth-child(5){opacity:1;transform:none;transition-delay:.28s}
+.sg.in>*:nth-child(6){opacity:1;transform:none;transition-delay:.34s}
+.sg.in>*:nth-child(n+7){opacity:1;transform:none;transition-delay:.4s}
+
+/* SHARED */
+.sec{padding:6rem 5vw}
+.lbl{font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.lbl::before{content:'';width:20px;height:1px;background:var(--gold)}
+.ttl{font-family:var(--disp);font-size:clamp(2.2rem,5.5vw,5rem);line-height:.9;font-weight:800;color:var(--t)}
+.desc{font-size:.88rem;color:var(--muted);max-width:580px;line-height:1.85;margin-top:.8rem;font-weight:300}
+.btn{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:#000;padding:11px 24px;display:inline-block;cursor:pointer;position:relative;overflow:hidden;border:none;transition:background .2s,color .2s;font-weight:700}
+.btn:hover{background:var(--gold2)}
+.btn2{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--muted);padding:10px 24px;border:1px solid var(--line2);display:inline-block;cursor:pointer;transition:all .2s}
+.btn2:hover{border-color:var(--gold);color:var(--gold)}
+
+/* STATUS BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;margin-bottom:.8rem}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.bc{background:rgba(74,222,128,.07);color:var(--green);border:1px solid rgba(74,222,128,.2)}.bc::before{background:var(--green)}
+.bcr{background:rgba(96,165,250,.07);color:var(--blue);border:1px solid rgba(96,165,250,.2)}.bcr::before{background:var(--blue)}
+.br{background:rgba(200,169,110,.07);color:var(--gold);border:1px solid rgba(200,169,110,.2)}.br::before{background:var(--gold)}
+.bd{background:rgba(248,113,113,.07);color:var(--red);border:1px solid rgba(248,113,113,.18)}.bd::before{background:var(--red)}
+.bdv{background:rgba(192,132,252,.07);color:var(--purple);border:1px solid rgba(192,132,252,.18)}.bdv::before{background:var(--purple)}
+
+/* TICKER */
+.ticker{background:var(--bg2);overflow:hidden;white-space:nowrap;padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tinner{display:inline-flex;animation:tr 60s linear infinite}
+.tinner:hover{animation-play-state:paused}
+.tinner span{font-family:var(--mono);font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:0 2rem}
+.tinner span::before{content:'//';margin-right:1rem;color:var(--gold);opacity:.5}
+@keyframes tr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* STATS BAR */
+.stats{background:var(--bg2);display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+.stat{padding:2rem 1.5rem;border-right:1px solid var(--line);transition:background .18s;cursor:default}
+.stat:last-child{border-right:none}
+.stat:hover{background:var(--bg3)}
+.sn{font-family:var(--disp);font-size:2.4rem;font-weight:800;line-height:1;color:var(--t);display:block;margin-bottom:.3rem}
+.sl{font-family:var(--mono);font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* HERO */
+.hero{position:relative;height:100vh;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 5vw 9vh;overflow:hidden;margin-top:calc(-1 * var(--nh))}
+.hbg{position:absolute;inset:0}
+.hg{position:absolute;inset:0;background:#09090B}
+.hg1{position:absolute;width:65vw;height:65vw;top:-20vw;right:-5vw;background:radial-gradient(circle,rgba(200,169,110,.04) 0%,transparent 60%);animation:g1 16s ease-in-out infinite alternate}
+.hg2{position:absolute;width:40vw;height:40vw;bottom:-10vw;left:-5vw;background:radial-gradient(circle,rgba(200,169,110,.025) 0%,transparent 60%);animation:g2 20s ease-in-out infinite alternate}
+@keyframes g1{0%{transform:translate(0,0)}100%{transform:translate(-3vw,4vw)}}
+@keyframes g2{0%{transform:translate(0,0)}100%{transform:translate(4vw,-3vw)}}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.5}
+.hsc{position:absolute;inset:0;background:radial-gradient(ellipse 90% 90% at 50% 50%,transparent 30%,rgba(9,9,11,.95) 100%)}
+.pts{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pt{position:absolute;width:1px;height:1px;border-radius:50%;background:var(--gold);opacity:0;animation:ptf var(--d) var(--dl) ease-in infinite}
+@keyframes ptf{0%{opacity:0;transform:translateY(0) translateX(0)}10%{opacity:.5}90%{opacity:.05}100%{opacity:0;transform:translateY(-108vh) translateX(var(--dx))}}
+.hc{position:relative;z-index:5;max-width:960px}
+.heb{font-family:var(--mono);font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:1.6rem;opacity:0;animation:up .7s .1s forwards}
+.hpd{width:5px;height:5px;background:var(--red);border-radius:50%;flex-shrink:0;animation:pd 1.6s ease-in-out infinite}
+@keyframes pd{0%,100%{opacity:.4}50%{opacity:1}}
+.ht{font-family:var(--disp);font-size:clamp(4rem,12vw,13rem);line-height:.86;font-weight:800;letter-spacing:-.02em;margin-bottom:.4rem}
+.htl{display:block;clip-path:inset(0 100% 0 0);animation:cr .8s cubic-bezier(.77,0,.175,1) forwards}
+.htl:nth-child(1){animation-delay:.18s}.htl:nth-child(2){animation-delay:.34s}.htl:nth-child(3){animation-delay:.5s;color:var(--gold)}
+@keyframes cr{to{clip-path:inset(0 0% 0 0)}}
+.hs{font-family:var(--mono);font-size:clamp(.7rem,1.4vw,1rem);letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:2.5rem;opacity:0;animation:up .7s .7s forwards}
+.hm{display:flex;gap:2.5rem;flex-wrap:wrap;margin-bottom:2.5rem;opacity:0;animation:up .7s .86s forwards}
+.hmi label{font-family:var(--mono);font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);display:block;margin-bottom:5px}
+.hmi span{font-family:var(--mono);font-size:.78rem;color:var(--gold);font-weight:700}
+.hbtns{display:flex;gap:.8rem;flex-wrap:wrap;opacity:0;animation:up .7s 1s forwards}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.shi{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:5;text-align:center;opacity:0;animation:up .7s 1.3s forwards}
+.shi span{font-family:var(--mono);font-size:.48rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;display:block}
+.shb{width:1px;height:34px;background:linear-gradient(180deg,var(--gold),transparent);margin:0 auto;animation:shp 2.2s ease-in-out infinite}
+@keyframes shp{0%,100%{opacity:.3;transform:scaleY(.5);transform-origin:top}50%{opacity:1;transform:scaleY(1);transform-origin:top}}
+
+/* CARDS */
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:2rem}
+.card{background:var(--bg3);padding:1.8rem;position:relative;overflow:hidden;cursor:pointer;transition:background .22s}
+.card:hover{background:var(--bg4)}
+.card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s;transform-origin:left}
+.card:hover::after{transform:scaleX(1)}
+.card h3{font-family:var(--sans);font-size:.95rem;font-weight:600;color:var(--t);margin-bottom:.45rem;line-height:1.3}
+.card p{font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:.8rem;font-weight:300}
+.cb{display:flex;align-items:center;gap:8px;margin-bottom:.7rem}
+.cbt{flex:1;height:1px;background:var(--line2);overflow:hidden}
+.cbf{height:100%}
+.cpc{font-family:var(--mono);font-size:.54rem;min-width:28px;text-align:right}
+.cm{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);display:flex;justify-content:space-between;padding-top:.7rem;border-top:1px solid var(--line)}
+
+/* CHAR CARDS */
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:2rem;background:var(--line)}
+.ccard{background:var(--bg3);padding:2.8rem 2.4rem;position:relative;overflow:hidden;transition:background .25s}
+.ccard:hover{background:var(--bg4)}
+.cmono{position:absolute;right:-.05em;bottom:-.1em;font-family:var(--disp);font-size:11rem;font-weight:800;color:rgba(200,169,110,.03);line-height:1;pointer-events:none;transition:color .35s}
+.ccard:hover .cmono{color:rgba(200,169,110,.07)}
+.cn{font-family:var(--mono);font-size:.54rem;letter-spacing:.2em;color:var(--gold);margin-bottom:.45rem;text-transform:uppercase}
+.cname{font-family:var(--disp);font-size:clamp(2rem,4vw,4.2rem);font-weight:800;line-height:.88;color:var(--t);margin-bottom:.28rem}
+.crole{font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1.4rem}
+.cdesc{font-size:.82rem;color:var(--muted);line-height:1.8;position:relative;z-index:1;max-width:320px;font-weight:300}
+.ctags{margin-top:1.2rem;display:flex;gap:5px;flex-wrap:wrap}
+.ctag{font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line2);color:var(--gold);padding:3px 8px}
+
+/* NEWSWIRE ITEMS */
+.nwi{display:grid;grid-template-columns:1fr auto;gap:1.4rem;padding:1.4rem 0;border-bottom:1px solid var(--line);cursor:pointer;transition:opacity .18s}
+.nwi:hover{opacity:.7}
+.nwcat{font-family:var(--mono);font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem}
+.nwtitle{font-family:var(--sans);font-size:.95rem;font-weight:600;color:var(--t);line-height:1.28;margin-bottom:.2rem}
+.nwexc{font-size:.74rem;color:var(--muted);line-height:1.65;font-weight:300}
+.nwdate{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;color:var(--muted2);text-transform:uppercase;white-space:nowrap}
+
+/* LEAKS PAGE */
+.lk-head{background:var(--bg2);padding:4.5rem 5vw 2.5rem;border-bottom:1px solid var(--line)}
+.ctrls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.4rem}
+.srch{position:relative;flex:1;min-width:220px}
+.srch input{width:100%;background:var(--bg3);border:1px solid var(--line);color:var(--t);font-family:var(--mono);font-size:.7rem;padding:10px 12px 10px 36px;outline:none;transition:border-color .2s;letter-spacing:.05em}
+.srch input:focus{border-color:var(--gold)}
+.srch input::placeholder{color:var(--muted2)}
+.si2{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2);font-size:.75rem}
+.fb{font-family:var(--mono);font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .18s}
+.fb.on,.fb:hover{border-color:var(--gold);color:var(--gold);background:rgba(200,169,110,.05)}
+.fso{font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;background:var(--bg3);border:1px solid var(--line);color:var(--muted);padding:8px 10px;cursor:pointer;outline:none;transition:border-color .2s}
+.fso:focus{border-color:var(--gold)}
+.lkct{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);margin-bottom:1rem}
+.lkct span{color:var(--gold)}
+.lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.lkc{background:var(--bg3);padding:1.6rem;position:relative;overflow:hidden;cursor:pointer;transition:background .18s}
+.lkc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .25s;transform-origin:left}
+.lkc:hover{background:var(--bg4)}
+.lkc:hover::after{transform:scaleX(1)}
+.lkc h3{font-family:var(--sans);font-size:.92rem;font-weight:600;color:var(--t);margin-bottom:.4rem;line-height:1.3}
+.lkc p{font-size:.74rem;color:var(--muted);line-height:1.65;margin-bottom:.75rem;font-weight:300}
+.lktg{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:.5rem}
+.lktg span{font-family:var(--mono);font-size:.46rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;background:var(--bg2);border:1px solid var(--line);color:var(--muted2)}
+.lkm{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);display:flex;justify-content:space-between;padding-top:.65rem;border-top:1px solid var(--line)}
+.lmw{text-align:center;padding:2rem 0 .8rem}
+.lmbtn{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;background:transparent;border:1px solid var(--line2);color:var(--gold);padding:11px 30px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.lmbtn:hover{background:var(--gold);color:#000}
+.lmpg{font-family:var(--mono);font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);margin-top:.6rem;text-align:center}
+.pw{max-width:240px;margin:.5rem auto 0;height:1px;background:var(--line)}
+.pf{height:100%;background:var(--gold);transition:width .45s ease}
+
+/* MAP PAGE */
+.map-head{background:var(--bg2);padding:4.5rem 5vw 2.5rem;border-bottom:1px solid var(--line)}
+.map-wrap{display:grid;grid-template-columns:1fr 300px;background:var(--bg2)}
+#MAP{width:100%;height:600px;position:relative;background:#000;overflow:hidden;border:1px solid var(--line)}
+.mpanel{background:var(--bg3);border-left:1px solid var(--line);padding:1.8rem;overflow-y:auto;height:600px}
+.mph{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;text-align:center;line-height:2}
+.mpname{font-family:var(--disp);font-size:2rem;font-weight:800;line-height:.9;color:var(--t);margin-bottom:.3rem}
+.mptype{font-family:var(--mono);font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem}
+.mpdesc{font-size:.78rem;color:var(--muted);line-height:1.75;margin-bottom:1rem;font-weight:300}
+.mpfacts{border-top:1px solid var(--line);padding-top:.9rem}
+.mpf{display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.025)}
+.mpf label{font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2)}
+.mpf span{font-family:var(--mono);font-size:.6rem;color:var(--t)}
+
+/* LIVE FEED */
+.live-head{background:var(--bg2);padding:4.5rem 5vw 2.5rem;border-bottom:1px solid var(--line)}
+.live-status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin-bottom:2rem}
+.live-dot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:pd 1.5s ease-in-out infinite}
+.feed-item{background:var(--bg3);border:1px solid var(--line);padding:1.6rem;margin-bottom:1px;position:relative;overflow:hidden;transition:background .18s;cursor:pointer}
+.feed-item::before{content:'';position:absolute;top:0;left:0;width:2px;height:100%;background:var(--red)}
+.feed-item:hover{background:var(--bg4)}
+.fi-source{font-family:var(--mono);font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem;display:flex;align-items:center;gap:8px}
+.fi-source::after{content:'';flex:1;height:1px;background:rgba(248,113,113,.15)}
+.fi-title{font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--t);margin-bottom:.35rem;line-height:1.25}
+.fi-body{font-size:.76rem;color:var(--muted);line-height:1.65;margin-bottom:.8rem;font-weight:300}
+.fi-meta{font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);display:flex;gap:1rem;align-items:center}
+#FETCH-BTN{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;background:var(--gold);color:#000;padding:11px 24px;border:none;cursor:pointer;transition:all .2s;font-weight:700}
+#FETCH-BTN:hover{background:var(--gold2)}
+.spin{display:inline-block;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scrape-note{font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;color:var(--muted);background:var(--bg3);border:1px solid var(--line);padding:.9rem 1.2rem;margin-bottom:1.5rem;line-height:1.7}
+
+/* CHARS PAGE */
+.char-duo{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:2.5rem;background:var(--line)}
+.cbig{background:var(--bg3);border:1px solid var(--line);padding:3rem 2.5rem;position:relative;overflow:hidden;transition:background .25s}
+.cbig:hover{background:var(--bg4)}
+.cbig-mono{position:absolute;right:-.04em;bottom:-.08em;font-family:var(--disp);font-size:14rem;font-weight:800;color:rgba(200,169,110,.025);line-height:1;pointer-events:none;transition:color .35s}
+.cbig:hover .cbig-mono{color:rgba(200,169,110,.055)}
+.cbnum{font-family:var(--mono);font-size:.56rem;letter-spacing:.2em;color:var(--gold);margin-bottom:.35rem;text-transform:uppercase}
+.cbname{font-family:var(--disp);font-size:clamp(2.6rem,5vw,5.5rem);font-weight:800;line-height:.87;color:var(--t);margin-bottom:.28rem}
+.cbrole{font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1.4rem}
+.cbdesc{font-size:.84rem;color:var(--muted);line-height:1.8;max-width:380px;position:relative;z-index:1;font-weight:300}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1.8rem;position:relative;z-index:1}
+.csb label{font-family:var(--mono);font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);display:block;margin-bottom:5px}
+.csbar{height:1px;background:var(--line);overflow:hidden}
+.csfill{height:100%;background:var(--gold);width:0;transition:width 1.1s ease}
+.cbtag{margin-top:1.4rem;display:flex;gap:5px;flex-wrap:wrap;position:relative;z-index:1}
+.ctg{font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line2);color:var(--gold);padding:3px 8px}
+.npc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:2rem}
+.npcc{background:var(--bg3);padding:1.6rem;position:relative;overflow:hidden;transition:background .18s}
+.npcc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .25s;transform-origin:left}
+.npcc:hover{background:var(--bg4)}
+.npcc:hover::after{transform:scaleX(1)}
+.npcn{font-family:var(--sans);font-size:1.05rem;font-weight:600;color:var(--t);margin-bottom:.2rem}
+.npcr{font-family:var(--mono);font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.65rem}
+.npcd{font-size:.74rem;color:var(--muted);line-height:1.65;font-weight:300}
+.npcst{position:absolute;top:1.2rem;right:1.2rem;font-family:var(--mono);font-size:.48rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border:1px solid}
+
+/* TIMELINE */
+.tl-head{background:var(--bg2);padding:4.5rem 5vw 3.5rem;border-bottom:1px solid var(--line)}
+.tlw{max-width:780px;margin:0 auto;padding:3rem 5vw 6rem;position:relative}
+.tlw::before{content:'';position:absolute;left:calc(5vw + 4px);top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--gold) 0%,rgba(200,169,110,.03) 100%)}
+.tli{padding:0 0 3rem 3rem;position:relative;opacity:0;transform:translateX(-14px);transition:opacity .6s ease,transform .6s ease}
+.tli.in{opacity:1;transform:translateX(0)}
+.tli-d{position:absolute;left:-4px;top:4px;width:9px;height:9px;background:var(--bg);border:1.5px solid var(--gold);border-radius:50%;transition:background .25s}
+.tli:hover .tli-d{background:var(--gold)}
+.tli-dt{font-family:var(--mono);font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem}
+.tli-t{font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--t);margin-bottom:.3rem;line-height:1.25}
+.tli-b{font-size:.8rem;color:var(--muted);line-height:1.75;font-weight:300}
+.tli-bg{display:inline-block;font-family:var(--mono);font-size:.48rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;margin-left:.5rem;vertical-align:middle;border:1px solid}
+
+/* NEWSWIRE PAGE */
+.nw-head{background:var(--bg2);padding:4.5rem 5vw 3.5rem;border-bottom:1px solid var(--line)}
+.nwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:2.5rem}
+.nwc{background:var(--bg3);padding:1.9rem;position:relative;overflow:hidden;cursor:pointer;transition:background .18s}
+.nwc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .25s;transform-origin:left}
+.nwc:hover{background:var(--bg4)}
+.nwc:hover::after{transform:scaleX(1)}
+.nwcc{font-family:var(--mono);font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem}
+.nwct{font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--t);line-height:1.25;margin-bottom:.35rem}
+.nwce{font-size:.74rem;color:var(--muted);line-height:1.65;margin-bottom:.9rem;font-weight:300}
+.nwcf{font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);display:flex;justify-content:space-between;padding-top:.65rem;border-top:1px solid var(--line)}
+
+/* WARN */
+.warn{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.15);border-left:2px solid var(--red);padding:.9rem 1.4rem;display:flex;gap:.9rem;align-items:flex-start;margin-bottom:1.8rem}
+.wt{font-family:var(--mono);font-size:.62rem;color:rgba(248,113,113,.8);line-height:1.7;letter-spacing:.04em}
+.wt strong{color:var(--red);font-weight:700;letter-spacing:.08em}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--line);padding:4rem 5vw 2.5rem}
+.ftg{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem;padding-bottom:2.5rem;border-bottom:1px solid var(--line)}
+.ftb{font-family:var(--disp);font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--t);margin-bottom:.55rem;display:flex;align-items:center;gap:8px}
+.ftd{font-size:.74rem;color:var(--muted);line-height:1.75;max-width:260px;font-weight:300}
+.ftct{font-family:var(--mono);font-size:.54rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem}
+.ftcol ul{list-style:none}
+.ftcol li{margin-bottom:.35rem}
+.ftcol span{font-size:.74rem;color:var(--muted);cursor:pointer;transition:color .18s}
+.ftcol span:hover{color:var(--t)}
+.ftbot{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+.ftl{font-size:.62rem;color:var(--muted2);line-height:1.65;max-width:520px}
+.ftdc{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
+
+@media(max-width:920px){.card-grid,.cc,.char-duo,.map-wrap{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.nav-links{display:none}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.ftg{grid-template-columns:1fr 1fr}.sec{padding:4.5rem 4vw}}
+</style>
+</head>
+<body>
+<div id="CX"></div><div id="CXR"></div>
+<nav id="NAV">
+  <div class="logo" onclick="go('home')">
+    <div class="logo-mark"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="7,1 8.5,5.5 13,5.5 9.5,8.5 10.8,13 7,10.5 3.2,13 4.5,8.5 1,5.5 5.5,5.5" fill="#C8A96E"/></svg></div>
+    <div><div>LEAKSTAR VI</div><div class="logo-sub">GTA 6 Intelligence</div></div>
+  </div>
+  <ul class="nav-links">
+    <li><span id="n-home" class="on" onclick="go('home')">Home</span></li>
+    <li><span id="n-leaks" onclick="go('leaks')">Leaks</span></li>
+    <li><span id="n-live" onclick="go('live')">Live Feed</span></li>
+    <li><span id="n-characters" onclick="go('characters')">Characters</span></li>
+    <li><span id="n-map" onclick="go('map')">Map</span></li>
+    <li><span id="n-timeline" onclick="go('timeline')">Timeline</span></li>
+    <li><span id="n-newswire" onclick="go('newswire')">Newswire</span></li>
+  </ul>
+  <button class="nav-cta" onclick="go('live')">Live Feed</button>
+</nav>
+
+<!-- HOME -->
+<div id="p-home" class="pg on">
+<section class="hero">
+  <div class="hbg"><div class="hg"></div><div class="hg1"></div><div class="hg2"></div><div class="hgrid"></div><div class="hsc"></div><div class="pts" id="PTS"></div></div>
+  <div class="hc">
+    <div class="heb"><span class="hpd"></span>Live Intelligence Feed &nbsp;/&nbsp; Unofficial Fan Archive &nbsp;/&nbsp; Est. 2022</div>
+    <div class="ht"><span class="htl">GRAND</span><span class="htl">THEFT</span><span class="htl">AUTO VI</span></div>
+    <div class="hs">The World's Largest Leak Vault</div>
+    <div class="hm">
+      <div class="hmi"><label>Release Date</label><span>Nov 19, 2026</span></div>
+      <div class="hmi"><label>Setting</label><span>Vice City / Leonida</span></div>
+      <div class="hmi"><label>Platforms</label><span>PS5 / Xbox Series X|S</span></div>
+      <div class="hmi"><label>Budget</label><span>$1–1.5 Billion</span></div>
+      <div class="hmi"><label>Leaks Catalogued</label><span>10,000+</span></div>
+    </div>
+    <div class="hbtns">
+      <button class="btn" onclick="go('leaks')">Browse All Leaks</button>
+      <button class="btn2" onclick="go('live')">Live Scraper</button>
+      <button class="btn2" onclick="go('map')">Explore Map</button>
+    </div>
+  </div>
+  <div class="shi"><span>Scroll to explore</span><div class="shb"></div></div>
+</section>
+<div class="ticker"><div class="tinner" id="TICK"></div></div>
+<div class="stats">
+  <div class="stat"><span class="sn" data-to="10000">0</span><span class="sl">Leaks Catalogued</span></div>
+  <div class="stat"><span class="sn" data-to="90">0</span><span class="sl">Confirmed Dev Clips</span></div>
+  <div class="stat"><span class="sn" data-to="150">0</span><span class="sl">Sq KM Est. Map</span></div>
+  <div class="stat"><span class="sn" data-to="2">0</span><span class="sl">Playable Protagonists</span></div>
+  <div class="stat"><span class="sn" data-to="1500">0</span><span class="sl">Budget (USD M)</span></div>
+</div>
+<div class="sec" style="background:var(--bg2)">
+  <div class="rv"><div class="lbl">Intelligence Highlights</div><div class="ttl">Top Leaks</div><div class="desc">Highest-credibility confirmed and credible intelligence — verified against official Rockstar materials.</div></div>
+  <div class="warn rv" style="margin-top:1.8rem"><span style="color:var(--red);font-family:var(--mono);font-size:.75rem;flex-shrink:0">!</span><div class="wt"><strong>Disclaimer:</strong> Unofficial fan archive. Not affiliated with Rockstar Games or Take-Two Interactive.</div></div>
+  <div class="card-grid sg">
+    <div class="card"><div class="badge bc">Confirmed</div><h3>Lucia Caminos — First Female GTA Protagonist</h3><p>Revealed in the Sep 2022 hack, confirmed Trailer 1. Emerges from Leonida Penitentiary and becomes entangled in escalating criminal partnership across the state.</p><div class="cb"><div class="cbt"><div class="cbf" style="width:100%;background:var(--green)"></div></div><span class="cpc" style="color:var(--green)">100%</span></div><div class="cm"><span>Rockstar Official</span><span>Dec 2023</span></div></div>
+    <div class="card"><div class="badge bc">Confirmed</div><h3>Jason Duval — Co-Protagonist Named in Trailer 2</h3><p>Officially named in Trailer 2. Background connects to Leonida's smuggling networks. The Bonnie &amp; Clyde duo dynamic woven into story and gameplay.</p><div class="cb"><div class="cbt"><div class="cbf" style="width:100%;background:var(--green)"></div></div><span class="cpc" style="color:var(--green)">100%</span></div><div class="cm"><span>Trailer 2</span><span>May 2025</span></div></div>
+    <div class="card"><div class="badge bc">Confirmed</div><h3>GTA 6 Budget: $1–1.5 Billion — Largest in Gaming</h3><p>Take-Two CEO Strauss Zelnick called GTA 6's $1–1.5B budget a "competitive weapon." Confirmed in May 2026 earnings call.</p><div class="cb"><div class="cbt"><div class="cbf" style="width:100%;background:var(--green)"></div></div><span class="cpc" style="color:var(--green)">100%</span></div><div class="cm"><span>Take-Two Earnings Call</span><span>May 2026</span></div></div>
+    <div class="card"><div class="badge bc">Confirmed</div><h3>Take-Two 10-K: "Summer 2026" Major Marketing Push</h3><p>SEC 10-K filing confirms GTA 6 details are coming "this summer." Pre-orders and Trailer 3 expected late June/July 2026.</p><div class="cb"><div class="cbt"><div class="cbf" style="width:100%;background:var(--green)"></div></div><span class="cpc" style="color:var(--green)">100%</span></div><div class="cm"><span>SEC 10-K Filing</span><span>May 2026</span></div></div>
+    <div class="card"><div class="badge bcr">Credible</div><h3>Trailer 3 Expected Late June / July 2026</h3><p>Multiple gaming analysts and community insiders expect Trailer 3 shortly before pre-orders begin. GTAForums leaker Graczdari_91 claims Tuesday drop window.</p><div class="cb"><div class="cbt"><div class="cbf" style="width:78%;background:var(--blue)"></div></div><span class="cpc" style="color:var(--blue)">78%</span></div><div class="cm"><span>Industry Analysis</span><span>Jun 2026</span></div></div>
+    <div class="card"><div class="badge bcr">Credible</div><h3>Hank Williams Jr. 1985 Song Confirmed in Game</h3><p>Country music songwriter Bobby Keel confirmed on Facebook that his 1985 song will feature in GTA VI — suggesting an 80s-period soundtrack element.</p><div class="cb"><div class="cbt"><div class="cbf" style="width:85%;background:var(--blue)"></div></div><span class="cpc" style="color:var(--blue)">85%</span></div><div class="cm"><span>Bobby Keel / Facebook</span><span>Apr 2026</span></div></div>
+  </div>
+  <div style="text-align:center;padding:2.2rem 0 0" class="rv"><button class="btn" onclick="go('leaks')">View All 10,000+ Leaks</button></div>
+</div>
+<div class="sec" style="background:var(--bg3)">
+  <div class="rv"><div class="lbl">Protagonists</div><div class="ttl">The Crew</div><div class="desc">Two playable protagonists bound by circumstance, loyalty and escalating criminal stakes across the State of Leonida.</div></div>
+  <div class="cc rv">
+    <div class="ccard"><div class="cmono">L</div><div class="cn">01 / 02</div><div class="cname">LUCIA<br>CAMINOS</div><div class="crole">Female Lead — Protagonist</div><div class="cdesc">GTA 6's first ever female protagonist. Begins the story emerging from Leonida Penitentiary — resourceful, morally complex, and the emotional anchor of the narrative.</div><div class="ctags"><span class="ctag">First Female Lead</span><span class="ctag">Confirmed</span><span class="ctag">Playable</span></div></div>
+    <div class="ccard"><div class="cmono">J</div><div class="cn">02 / 02</div><div class="cname">JASON<br>DUVAL</div><div class="crole">Co-Protagonist — The Partner</div><div class="cdesc">Confirmed in Trailer 2. Past tied to Leonida's smuggling networks. Partnership with Lucia is central — trust as both story mechanic and gameplay system.</div><div class="ctags"><span class="ctag">Confirmed Trailer 2</span><span class="ctag">Playable</span><span class="ctag">Smuggling Links</span></div></div>
+  </div>
+  <div style="text-align:center;padding:2.2rem 0 0" class="rv"><button class="btn" onclick="go('characters')">Full Character Profiles</button></div>
+</div>
+<div class="sec" style="background:var(--bg2)">
+  <div class="rv"><div class="lbl">Latest Intelligence</div><div class="ttl">Newswire</div></div>
+  <div id="NW-HOME" class="rv" style="margin-top:1.8rem"></div>
+  <div style="text-align:center;padding:2.2rem 0 0" class="rv"><button class="btn" onclick="go('newswire')">All Reports</button></div>
+</div>
+<div id="f-home"></div>
+</div>
+
+<!-- LEAKS -->
+<div id="p-leaks" class="pg">
+<div class="lk-head"><div class="lbl">Intelligence Vault</div><div class="ttl">The Leaks</div><div class="desc">10,000+ leaks sorted, rated, and continuously updated by the GTA 6 community. Filter, search, and browse every entry.</div></div>
+<div class="sec" style="background:var(--bg2);padding-top:2.5rem;padding-bottom:2.5rem">
+  <div class="warn"><span style="color:var(--red);font-family:var(--mono);font-size:.75rem;flex-shrink:0">!</span><div class="wt"><strong>Disclaimer:</strong> Unofficial fan archive. Not affiliated with Rockstar Games or Take-Two Interactive.</div></div>
+  <div class="ctrls">
+    <div class="srch"><span class="si2">&#9906;</span><input type="text" id="SRCH" placeholder="Search 10,000+ leaks..." oninput="lkS()"></div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">
+      <button class="fb on" onclick="lkF('all',this)">All</button>
+      <button class="fb" onclick="lkF('confirmed',this)">Confirmed</button>
+      <button class="fb" onclick="lkF('credible',this)">Credible</button>
+      <button class="fb" onclick="lkF('rumored',this)">Rumored</button>
+      <button class="fb" onclick="lkF('developing',this)">Developing</button>
+      <button class="fb" onclick="lkF('debunked',this)">Debunked</button>
+    </div>
+    <select class="fso" onchange="lkO(this.value)">
+      <option value="c">Credibility</option>
+      <option value="n">Newest First</option>
+      <option value="o">Oldest First</option>
+      <option value="a">A–Z</option>
+    </select>
+  </div>
+  <div class="lkct">Showing <span id="LKS">50</span> of <span id="LKT">10,000</span> leaks</div>
+  <div class="lkg" id="LKG"></div>
+  <div class="lmw">
+    <button class="lmbtn" onclick="lkM()"><span id="LMBT">Load 50 More</span></button>
+    <div class="lmpg" id="LMPG"></div>
+    <div class="pw"><div class="pf" id="PF" style="width:.5%"></div></div>
+  </div>
+</div>
+<div id="f-leaks"></div>
+</div>
+
+<!-- LIVE FEED -->
+<div id="p-live" class="pg">
+<div class="live-head">
+  <div class="lbl">Auto-Scraping Intelligence</div>
+  <div class="ttl">Live Feed</div>
+  <div class="desc">Real-time GTA 6 leak intelligence powered by Claude AI — automatically searches, summarises and categorises the latest leaks, news and rumours from across the web.</div>
+</div>
+<div class="sec" style="background:var(--bg2);padding-top:2.5rem">
+  <div class="live-status"><span class="live-dot"></span>AI-Powered Scraper Ready</div>
+  <div class="scrape-note">
+    This page uses the <strong>Claude API</strong> to automatically search for and summarise the latest GTA 6 leaks, news, and rumours. Each fetch pulls fresh intelligence from community sources, news sites, and leak aggregators. Results are AI-summarised and credibility-rated in real time.
+  </div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem;align-items:center">
+    <button id="FETCH-BTN" onclick="fetchLive()"><span id="FB-TEXT">Scrape Latest Leaks</span></button>
+    <select id="TOPIC-SEL" class="fso">
+      <option value="GTA 6 latest leaks June 2026">Latest Leaks (Jun 2026)</option>
+      <option value="GTA 6 Trailer 3 2026">Trailer 3 News</option>
+      <option value="GTA 6 map Leonida locations 2026">Map &amp; Locations</option>
+      <option value="GTA 6 Lucia Jason story leaks">Story Leaks</option>
+      <option value="GTA 6 gameplay features confirmed 2026">Gameplay Features</option>
+      <option value="GTA 6 release date pre-orders 2026">Release &amp; Pre-Orders</option>
+      <option value="GTA 6 vehicles weapons online 2026">Vehicles &amp; Online</option>
+    </select>
+    <span id="FETCH-STATUS" style="font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)"></span>
+  </div>
+  <div id="LIVE-RESULTS"></div>
+</div>
+<div id="f-live"></div>
+</div>
+
+<!-- CHARACTERS -->
+<div id="p-characters" class="pg">
+<div style="background:var(--bg2);padding:4.5rem 5vw 2.5rem;border-bottom:1px solid var(--line)"><div class="lbl">Full Intelligence Dossier</div><div class="ttl">Characters</div><div class="desc">Complete profiles on every confirmed, credible, and rumored character in GTA 6 — from protagonists to supporting cast and villains.</div></div>
+<div class="sec" style="background:var(--bg2)">
+  <div class="rv"><div class="lbl">Playable Protagonists</div><div class="ttl" style="font-size:clamp(1.8rem,3.5vw,3rem)">LUCIA &amp; JASON</div></div>
+  <div class="char-duo rv">
+    <div class="cbig"><div class="cbig-mono">L</div><div class="cbnum">01 / 02</div><div class="cbname">LUCIA<br>CAMINOS</div><div class="cbrole">Female Lead — Protagonist</div><div class="cbdesc">GTA 6's groundbreaking first female protagonist. Lucia's personal history is rooted entirely in Leonida — she grew up there, was arrested there, and served time in Leonida Penitentiary. Her release is the catalyst for the entire story. Drawn back into criminal life through circumstance, she quickly becomes indispensable to a crew operating across the whole state.<br><br>Trailer footage depicts her as highly resourceful, capable under pressure, and the emotional core of her relationship with Jason.</div>
+    <div class="cbs"><div class="csb"><label>Street Smarts</label><div class="csbar"><div class="csfill" data-w="92"></div></div></div><div class="csb"><label>Combat</label><div class="csbar"><div class="csfill" data-w="85"></div></div></div><div class="csb"><label>Driving</label><div class="csbar"><div class="csfill" data-w="79"></div></div></div><div class="csb"><label>Stealth</label><div class="csbar"><div class="csfill" data-w="88"></div></div></div><div class="csb"><label>Charisma</label><div class="csbar"><div class="csfill" data-w="90"></div></div></div><div class="csb"><label>Confirmed</label><div class="csbar"><div class="csfill" data-w="100" style="background:var(--green)"></div></div></div></div>
+    <div class="cbtag"><span class="ctg">First Female Lead</span><span class="ctg">Playable</span><span class="ctg">Leonida Native</span><span class="ctg">Confirmed</span></div></div>
+    <div class="cbig"><div class="cbig-mono">J</div><div class="cbnum">02 / 02</div><div class="cbname">JASON<br>DUVAL</div><div class="cbrole">Co-Protagonist — The Partner</div><div class="cbdesc">Jason Duval was officially named in Trailer 2 (May 2025). His background connects to Leonida's smuggling networks — character bio notes he "ended up in the Keys." The Bonnie &amp; Clyde framework is intentional and central to gameplay. Shared decision-making woven into missions — trust built or broken through player choices carries real consequences.<br><br>Physically imposing and tactically minded — the complement to Lucia's street cunning.</div>
+    <div class="cbs"><div class="csb"><label>Street Smarts</label><div class="csbar"><div class="csfill" data-w="80"></div></div></div><div class="csb"><label>Combat</label><div class="csbar"><div class="csfill" data-w="92"></div></div></div><div class="csb"><label>Driving</label><div class="csbar"><div class="csfill" data-w="88"></div></div></div><div class="csb"><label>Strength</label><div class="csbar"><div class="csfill" data-w="94"></div></div></div><div class="csb"><label>Tactics</label><div class="csbar"><div class="csfill" data-w="86"></div></div></div><div class="csb"><label>Confirmed</label><div class="csbar"><div class="csfill" data-w="100" style="background:var(--green)"></div></div></div></div>
+    <div class="cbtag"><span class="ctg">Confirmed Trailer 2</span><span class="ctg">Playable</span><span class="ctg">Keys Background</span><span class="ctg">Smuggling Links</span></div></div>
+  </div>
+</div>
+<div class="sec" style="background:var(--bg3)">
+  <div class="rv"><div class="lbl">Supporting Cast</div><div class="ttl" style="font-size:clamp(1.8rem,3.5vw,3rem)">Confirmed NPCs</div></div>
+  <div class="npc-g sg">
+    <div class="npcc"><div class="npcst" style="color:var(--green);border-color:rgba(74,222,128,.25)">Confirmed</div><div class="npcn">Boobie Ike</div><div class="npcr">Local Criminal Empire Boss</div><div class="npcd">Confirmed in official materials. Runs an empire bridging Vice City's entertainment scene and its underworld — simultaneously operating in legitimate business and organised crime.</div></div>
+    <div class="npcc"><div class="npcst" style="color:var(--green);border-color:rgba(74,222,128,.25)">Confirmed</div><div class="npcn">Dre'Quan Priest</div><div class="npcr">Underworld–Entertainment Bridge</div><div class="npcd">Connects Vice City's criminal underworld with its music and entertainment industry. His dual-world status makes him a key broker spanning the game's two major social spheres.</div></div>
+    <div class="npcc"><div class="npcst" style="color:var(--green);border-color:rgba(74,222,128,.25)">Confirmed</div><div class="npcn">Brian Heder</div><div class="npcr">Veteran Drug Smuggler</div><div class="npcd">Confirmed in Trailer 2 materials. A veteran of Leonida's drug smuggling scene with decades of operation and deep knowledge of the state's criminal geography.</div></div>
+    <div class="npcc"><div class="npcst" style="color:var(--green);border-color:rgba(74,222,128,.25)">Confirmed</div><div class="npcn">Cal Hampton</div><div class="npcr">Jason's Friend / Associate</div><div class="npcd">Confirmed in official character materials as a friend of Jason. His connection to Jason predates the game's events — factors into early missions and backstory.</div></div>
+    <div class="npcc"><div class="npcst" style="color:var(--green);border-color:rgba(74,222,128,.25)">Confirmed</div><div class="npcn">Raul Bautista</div><div class="npcr">Bank Robber</div><div class="npcd">Confirmed as a bank robber in Trailer 2 official character descriptions. His exact role in the crew or as adversary is unconfirmed.</div></div>
+    <div class="npcc"><div class="npcst" style="color:var(--blue);border-color:rgba(96,165,250,.25)">Credible</div><div class="npcn">POACH Organization</div><div class="npcr">Wildlife Poaching Ring</div><div class="npcd">Referenced alongside the confirmed 9+ species wildlife chart. POACH operates in Grassrivers — illegal alligator, boar, and exotic animal trade. A uniquely Florida crime faction.</div></div>
+    <div class="npcc"><div class="npcst" style="color:var(--gold);border-color:rgba(200,169,110,.25)">Rumored</div><div class="npcn">Cartel Antagonist</div><div class="npcr">Drug Cartel Leadership</div><div class="npcd">Rumored from community analysis. A high-ranking cartel figure operating from the interior highlands — believed to be a primary late-game antagonist.</div></div>
+    <div class="npcc"><div class="npcst" style="color:var(--blue);border-color:rgba(96,165,250,.25)">Credible</div><div class="npcn">Unnamed Rapper Figure</div><div class="npcr">Hip-Hop Industry NPC</div><div class="npcd">Credible casting rumors and trailer background figures point to a controversial real-world-inspired hip-hop artist with past legal issues as a significant in-game NPC.</div></div>
+  </div>
+</div>
+<div id="f-characters"></div>
+</div>
+
+<!-- MAP -->
+<div id="p-map" class="pg">
+<div class="map-head">
+  <div class="lbl">Interactive Leonida Map</div>
+  <div class="ttl">State of Leonida</div>
+  <div class="desc">Real GTA 6 community map data overlaid with confirmed, leaked and rumored location pins. Map reconstruction by the GTA Mapping Community Discord — estimated 95–98% accurate to the final game. Click any pin for intelligence details.</div>
+  <div style="display:flex;gap:1.5rem;margin-top:1.4rem;flex-wrap:wrap;font-family:var(--mono);font-size:.54rem;letter-spacing:.14em;text-transform:uppercase">
+    <span style="display:flex;align-items:center;gap:6px;color:var(--green)"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span>Confirmed</span>
+    <span style="display:flex;align-items:center;gap:6px;color:var(--gold)"><span style="width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block"></span>Leaked / Datamined</span>
+    <span style="display:flex;align-items:center;gap:6px;color:var(--muted)"><span style="width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block"></span>Rumored</span>
+  </div>
+</div>
+<div class="map-wrap">
+  <div id="MAP" style="position:relative">
+    <div id="MAP-SVG-WRAP" style="position:absolute;inset:0;z-index:5"></div>
+    <canvas id="MAP-CANVAS" style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none"></canvas>
+  </div>
+  <div class="mpanel" id="MPANEL"><div class="mph">Select a pin<br>to view<br>location details</div></div>
+</div>
+<div class="sec" style="background:var(--bg2);padding-top:4.5rem">
+  <div class="rv"><div class="lbl">All Known Locations</div><div class="ttl" style="font-size:clamp(1.8rem,3.5vw,3rem)">Leonida Regions</div></div>
+  <div id="LOCG" class="sg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:2rem"></div>
+</div>
+<div id="f-map"></div>
+</div>
+
+<!-- TIMELINE -->
+<div id="p-timeline" class="pg">
+<div class="tl-head"><div class="lbl">Leak Chronology</div><div class="ttl">Full Timeline</div><div class="desc">Every major leak event, official release, and community discovery — from first confirmation to launch countdown.</div></div>
+<div class="tlw">
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Feb 4, 2022</div><div class="tli-t">Rockstar Confirms GTA 6 Development <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Official</span></div><div class="tli-b">A single Rockstar Newswire post: "Active development for the next entry in the Grand Theft Auto series is well underway." The first official acknowledgment. Community begins tracking every job listing and data point immediately.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Sep 18, 2022</div><div class="tli-t">The Great Hack — 90 Dev Clips Leaked <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Confirmed Authentic</span></div><div class="tli-b">Arion Kurtaj of Lapsus$ uploads ~90 in-development clips from Rockstar's internal Slack to GTAForums. Vice City, Lucia, gameplay direction — all visible. Rockstar confirms authenticity in court. GTAForums crashes from traffic.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Sep–Nov 2022</div><div class="tli-t">GTA Mapping Discord — Community Reconstruction Begins</div><div class="tli-b">The GTA Mapping Community Discord (16,000+ members) begins triangulating locations. RAGE engine coordinates in dev clips give exact spatial data. 2,276 frames analysed at 4K. First unofficial GTA 6 map within weeks.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Dec 4, 2023</div><div class="tli-t">Trailer 1 Drops — 93M Views, YouTube Record <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Official</span></div><div class="tli-b">Leaked a day early, forcing immediate release. 93 million YouTube views in 24 hours — record for a non-music video. Vice City confirmed. Lucia revealed. Fall 2025 window announced.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">May 2025</div><div class="tli-t">Trailer 2 + 70 Screenshots + First Delay <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Official</span></div><div class="tli-b">Biggest single GTA 6 info day. Trailer 2 released. Jason Duval officially named. 70 screenshots show Port Gellhorn and Ambrosia. Full supporting cast confirmed. Fall 2025 pushed to 2026.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Nov 2025</div><div class="tli-t">November 19, 2026 Officially Confirmed <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Official</span></div><div class="tli-b">Rockstar Newswire post locks the date. Website redesigned with new artwork. Pre-order pages go live. Community anticipation at all-time high.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Dec 2025</div><div class="tli-t">Animator Demo Reel — Bike Kiosk &amp; Truck Jump <span class="tli-bg" style="color:var(--blue);border-color:rgba(96,165,250,.28)">Credible</span></div><div class="tli-b">Former Rockstar animator's reel shows bike rental kiosk mounting and Lucia jumping from a moving truck. Taken down in 24 hours. Implies significantly upgraded traversal over GTA V.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Apr 2026</div><div class="tli-t">Hank Williams Jr. Song Confirmed in Game <span class="tli-bg" style="color:var(--blue);border-color:rgba(96,165,250,.28)">Credible</span></div><div class="tli-b">Songwriter Bobby Keel posts on Facebook that his 1985 song will feature in GTA VI — suggesting an 80s-period soundtrack or radio station element.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Apr–May 2026</div><div class="tli-t">Community Map Update + 3D Vice City Reconstruction</div><div class="tli-b">GTA Mapping Discord releases major map update. A separate fan (Robert Luxemburg) builds a full open-source 3D reconstruction of Vice City. Leonida estimated nearly twice the size of GTA V's map.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">May 21, 2026</div><div class="tli-t">Take-Two Earnings Call — $1–1.5B Budget Confirmed <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Official</span></div><div class="tli-b">CEO Strauss Zelnick calls the budget a "competitive weapon." Confirms pre-orders and marketing campaign coming "this summer."</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">May 22, 2026</div><div class="tli-t">Xbox Posts About GTA 6 — First in 11 Months <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Official</span></div><div class="tli-b">Xbox's first official GTA 6 social mention in 11 months, published the day after Zelnick's earnings call. Signals coordinated marketing ramp-up is beginning.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">May 28, 2026</div><div class="tli-t">SEC 10-K: "Summer 2026" Marketing Confirmed <span class="tli-bg" style="color:var(--green);border-color:rgba(74,222,128,.28)">Official</span></div><div class="tli-b">Take-Two 10-K SEC filing confirms GTA 6 marketing details coming "this summer." Pre-orders expected late June–July 2026 alongside Trailer 3.</div></div>
+  <div class="tli"><div class="tli-d"></div><div class="tli-dt">Now — June 2026</div><div class="tli-t">T-Minus 5 Months — Trailer 3 Imminent <span class="tli-bg" style="color:var(--purple);border-color:rgba(192,132,252,.22)">Ongoing</span></div><div class="tli-b">Summer marketing campaign about to begin per official SEC filing. Trailer 3 and pre-orders expected late June/July. Release is 5 months away. Community intelligence gathering at maximum intensity.</div></div>
+</div>
+<div id="f-timeline"></div>
+</div>
+
+<!-- NEWSWIRE -->
+<div id="p-newswire" class="pg">
+<div class="nw-head"><div class="lbl">Intelligence Reports</div><div class="ttl">Newswire</div><div class="desc">All significant GTA 6 events, official releases, and community discoveries — comprehensively documented and verified.</div></div>
+<div class="sec" style="background:var(--bg2)"><div class="nwg sg" id="NWG"></div></div>
+<div id="f-newswire"></div>
+</div>
+
+<template id="FT">
+<footer><div class="ftg">
+  <div>
+    <div class="ftb"><div style="width:22px;height:22px;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 14 14" width="11" height="11" fill="none"><polygon points="7,1 8.5,5.5 13,5.5 9.5,8.5 10.8,13 7,10.5 3.2,13 4.5,8.5 1,5.5 5.5,5.5" fill="#C8A96E"/></svg></div>LEAKSTAR VI</div>
+    <div class="ftd">An unofficial fan intelligence hub tracking every confirmed leak, credible rumor, and verified detail about Grand Theft Auto VI. Not affiliated with Rockstar Games or Take-Two Interactive.</div>
+  </div>
+  <div class="ftcol"><div class="ftct">Pages</div><ul><li><span onclick="go('home')">Home</span></li><li><span onclick="go('leaks')">Leak Vault</span></li><li><span onclick="go('live')">Live Feed</span></li><li><span onclick="go('characters')">Characters</span></li><li><span onclick="go('map')">Leonida Map</span></li><li><span onclick="go('timeline')">Timeline</span></li><li><span onclick="go('newswire')">Newswire</span></li></ul></div>
+  <div class="ftcol"><div class="ftct">Intelligence</div><ul><li><span onclick="go('leaks')">Confirmed</span></li><li><span onclick="go('leaks')">Credible</span></li><li><span onclick="go('leaks')">Rumored</span></li><li><span onclick="go('leaks')">Debunked</span></li></ul></div>
+  <div class="ftcol"><div class="ftct">Community</div><ul><li><span>GTAForums</span></li><li><span>r/GTA6</span></li><li><span>LeonidaExplorer</span></li><li><span>GTA6Info</span></li><li><span>GTABoom</span></li></ul></div>
+</div><div class="ftbot"><div class="ftl">Grand Theft Auto, GTA, Rockstar Games and all associated trademarks are property of Take-Two Interactive Software, Inc. This is an unofficial fan site not endorsed by or affiliated with Rockstar Games. All leak information is sourced from publicly available community data.</div><div class="ftdc">Unofficial Fan Archive</div></div></footer>
+</template>
+
+<script>
+// CURSOR
+const CX=document.getElementById('CX'),CXR=document.getElementById('CXR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;CX.style.left=mx+'px';CX.style.top=my+'px'});
+(function a(){rx+=(mx-rx)*.09;ry+=(my-ry)*.09;CXR.style.left=rx+'px';CXR.style.top=ry+'px';requestAnimationFrame(a)})();
+document.addEventListener('mouseover',e=>{if(e.target.closest('a,button,[onclick],input,select')){CX.style.width='12px';CX.style.height='12px';CXR.style.width='38px';CXR.style.height='38px'}});
+document.addEventListener('mouseout',e=>{if(e.target.closest('a,button,[onclick],input,select')){CX.style.width='5px';CX.style.height='5px';CXR.style.width='24px';CXR.style.height='24px'}});
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('NAV').classList.toggle('on',scrollY>38),{passive:true});
+
+// PARTICLES
+const PTS=document.getElementById('PTS');
+for(let i=0;i<30;i++){const p=document.createElement('div');p.className='pt';p.style.cssText=`left:${Math.random()*100}%;bottom:0;--d:${8+Math.random()*14}s;--dl:-${Math.random()*14}s;--dx:${(Math.random()-.5)*60}px`;PTS.appendChild(p)}
+
+// TICKER
+const TI=['Sep 2022 Hack Confirmed Authentic','Lucia — First Female GTA Protagonist','Jason Duval Named in Trailer 2','Vice City Returns in Full','Nov 19 2026 Official Date Locked','$1.5B Budget Confirmed by Zelnick','Summer 2026 Marketing Campaign Confirmed','Trailer 3 Expected Late June / July','Leonida Keys Confirmed via Jason Bio','Mount Kalaga — Datamined Highlands','Grassrivers — Everglades Region','Port Gellhorn — Second Major City','Ambrosia — Named Upscale District','Prone Crawling & Zip Ties Confirmed','200+ Vehicles with Full Interiors','6-Star System Reworked','Strand Hair Physics Live','Xbox Posted About GTA 6 May 22','Hank Williams Jr Song Confirmed','3D Vice City Fan Map Released'];
+const TKE=document.getElementById('TICK');[...TI,...TI].forEach(t=>{const s=document.createElement('span');s.textContent=t;TKE.appendChild(s)});
+
+// STATS COUNTER
+const cob=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.to;let s=0;(function f(ts){if(!s)s=ts;const p=Math.min((ts-s)/1700,1),v=Math.round(p*to);el.textContent=to>=1000?v.toLocaleString():v;if(p<1)requestAnimationFrame(f);else el.textContent=to>=1000?to.toLocaleString():to})(performance.now());cob.unobserve(el)})},{threshold:.5});
+document.querySelectorAll('.sn[data-to]').forEach(el=>cob.observe(el));
+
+// REVEALS
+let rob;
+function rv(){
+  if(rob)rob.disconnect();
+  rob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rob.unobserve(e.target)}})},{threshold:.055,rootMargin:'0px 0px -35px 0px'});
+  document.querySelectorAll('.rv,.sg,.tli').forEach((el,i)=>{if(el.classList.contains('tli'))el.style.transitionDelay=(i*.06)+'s';rob.observe(el)});
+  document.querySelectorAll('.cbig').forEach(card=>{
+    const b=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;card.querySelectorAll('.csfill').forEach(f=>setTimeout(()=>{f.style.width=f.dataset.w+'%'},120));b.disconnect()})},{threshold:.25});
+    b.observe(card);
+  });
+}
+
+// PAGES
+const PGS=['home','leaks','live','characters','map','timeline','newswire'];
+let mapDone=false;
+function go(pg){
+  PGS.forEach(p=>{document.getElementById('p-'+p).classList.remove('on');const n=document.getElementById('n-'+p);if(n)n.classList.remove('on')});
+  const el=document.getElementById('p-'+pg);
+  el.classList.add('on');el.classList.remove('ani');void el.offsetWidth;el.classList.add('ani');
+  const n=document.getElementById('n-'+pg);if(n)n.classList.add('on');
+  window.scrollTo({top:0,behavior:'instant'});
+  const fp=document.getElementById('f-'+pg);
+  if(fp&&!fp.hasChildNodes())fp.appendChild(document.getElementById('FT').content.cloneNode(true));
+  if(pg==='map'&&!mapDone){setTimeout(initMap,80);mapDone=true;}
+  setTimeout(rv,40);
+}
+document.getElementById('f-home').appendChild(document.getElementById('FT').content.cloneNode(true));
+
+// HOME NEWSWIRE
+const NWH=[
+  {cat:'Official',title:'SEC 10-K confirms GTA 6 marketing details coming "this summer"',exc:'Take-Two 10-K filing overrules all leaker speculation — GTA 6 pre-orders and Trailer 3 expected late June/July 2026.',date:'May 28, 2026'},
+  {cat:'Official',title:'Take-Two CEO: $1–1.5B budget is a "competitive weapon"',exc:'Strauss Zelnick confirmed the record budget on the May 2026 earnings call, calling it a moat no competitor can match.',date:'May 21, 2026'},
+  {cat:'Map',title:'3D Vice City fan map released — estimated twice the size of GTA V',exc:'Fan Robert Luxemburg built a full open-source 3D reconstruction of Vice City. Driving across Leonida estimated at 6+ minutes.',date:'May 2026'},
+  {cat:'Music',title:'Hank Williams Jr. 1985 song confirmed in GTA VI',exc:'Songwriter Bobby Keel posted on Facebook that the track will feature in the game — hinting at an 80s-period radio station.',date:'Apr 2026'},
+  {cat:'Datamine',title:'Xbox Title ID extracted from Microsoft backend',exc:'Technical proof that the Nov 19 launch is in active platform certification. One of the most concrete release confirmations yet.',date:'May 28, 2026'},
+];
+document.getElementById('NW-HOME').innerHTML=NWH.map(n=>`<div class="nwi" onclick="go('newswire')"><div><div class="nwcat">${n.cat}</div><div class="nwtitle">${n.title}</div><div class="nwexc">${n.exc}</div></div><div class="nwdate">${n.date}</div></div>`).join('');
+
+// NEWSWIRE FULL
+const NWF=[
+  {cat:'Official',title:'SEC 10-K: GTA 6 marketing details confirmed for "this summer"',exc:"Take-Two's 10-K SEC filing officially confirms GTA 6 details are coming this summer. Pre-orders and Trailer 3 expected late June/July 2026 alongside the marketing campaign launch.",src:'Take-Two 10-K / SEC',date:'May 28, 2026'},
+  {cat:'Official',title:'Take-Two CEO calls $1–1.5B budget a "competitive weapon"',exc:"Strauss Zelnick confirmed the record budget on the May 2026 earnings call. Physical disc edition also confirmed for Nov 19.",src:'Take-Two Earnings Call',date:'May 21, 2026'},
+  {cat:'Official',title:'Xbox posts about GTA 6 — first time in 11 months',exc:"Xbox's first official GTA 6 social post in 11 months, published the day after Zelnick's earnings call. Signals the coordinated summer marketing ramp-up has begun.",src:'Xbox Social Media',date:'May 22, 2026'},
+  {cat:'Map',title:'3D Vice City fan reconstruction released open-source',exc:"Fan Robert Luxemburg built a full explorable 3D Vice City map on GitHub. Leonida estimated nearly twice the size of GTA V's map — driving end-to-end takes 6+ minutes.",src:'Fan Project / GitHub',date:'May 2026'},
+  {cat:'Music',title:'Hank Williams Jr. 1985 song confirmed in GTA VI',exc:'Country songwriter Bobby Keel posted on Facebook that his 1985 song will feature in the game — suggesting an 80s country radio station.',src:'Bobby Keel / Facebook',date:'Apr 2026'},
+  {cat:'Datamine',title:'Xbox Title ID extracted from Microsoft backend systems',exc:"Community dataminers found GTA 6's Xbox Title ID in Microsoft's backend — technical proof the Nov 19, 2026 launch is in active platform certification.",src:'Community Datamine',date:'May 28, 2026'},
+  {cat:'Map',title:'Updated Leonida community reconstruction — 95–98% accuracy estimate',exc:"GTA Mapping Discord April 2026 update shows 5+ counties, motorways, Keys island chain, highlands, and wetlands. Community confidence: 95–98% accurate to the final game.",src:'GTA Mapping Community Discord',date:'Apr 2026'},
+  {cat:'Trailer',title:'Trailer 2 + 70 official screenshots — Jason Duval named',exc:'Biggest single GTA 6 info day. Jason confirmed, full supporting cast revealed, Port Gellhorn and Ambrosia named officially, first delay announced.',src:'Rockstar Official',date:'May 2025'},
+  {cat:'Official',title:'November 19, 2026 locked in — website overhauled',exc:'Rockstar Newswire post locks in the final date. Website redesigned with new artwork. Pre-order pages go live simultaneously across all major platforms.',src:'Rockstar Newswire',date:'Nov 2025'},
+  {cat:'Analysis',title:'Sep 2022 hack retrospective: every claim verified against trailers',exc:'Full accuracy breakdown of the Lapsus$ leak vs official trailers. Highest accuracy rate ever recorded for a major pre-release leak.',src:'Community Analysis',date:'Feb 2026'},
+  {cat:'Technical',title:'GTA 6 tech breakdown: RT, strand hair, volumetric sand',exc:'Pixel-level trailer analysis confirms: ray-traced GI, strand hair physics, volumetric sand with parallax depth, water reacting to vehicles.',src:'Technical Analysis',date:'Jan 2026'},
+  {cat:'Leak',title:'POACH wildlife organisation confirmed in data extract',exc:'"POACH" organisation referenced alongside the confirmed 9+ species wildlife chart. Illegal alligator, boar, and exotic animal trade in Grassrivers.',src:'Data Extract / Community',date:'2025'},
+];
+document.getElementById('NWG').innerHTML=NWF.map(n=>`<div class="nwc"><div class="nwcc">${n.cat}</div><div class="nwct">${n.title}</div><div class="nwce">${n.exc}</div><div class="nwcf"><span>${n.src}</span><span>${n.date}</span></div></div>`).join('');
+
+// LEAKS DATABASE
+const CATS=['Gameplay','Map','Characters','Story','Vehicles','Physics','AI/NPCs','Economy','Online','Graphics','Audio','Weapons','Missions','Animation','UI/HUD','Wildlife','Stealth','Combat'];
+const SRCS=['GTAForums Datamine','Animator Demo Reel','Industry Insider','Community Reconstruction','Leaked Court Doc','Anonymous Dev','Reddit r/GTA6','LinkedIn Profile','Job Listing Analysis','Beta Tester Report','Frame Analysis','Discord Leak','SEC Filing','Press Source'];
+const ST=['confirmed','confirmed','confirmed','credible','credible','credible','credible','rumored','rumored','rumored','developing','debunked'];
+const SC={confirmed:'#4ADE80',credible:'#60A5FA',rumored:'#C8A96E',developing:'#C084FC',debunked:'#F87171'};
+const SL={confirmed:'Confirmed',credible:'Credible',rumored:'Rumored',developing:'Developing',debunked:'Debunked'};
+const SS={confirmed:'bc',credible:'bcr',rumored:'br',developing:'bdv',debunked:'bd'};
+const CR={confirmed:[88,100],credible:[60,87],rumored:[26,59],developing:[38,68],debunked:[2,18]};
+const TG=['Vice City','Leonida','Lucia','Jason','Vehicles','Physics','NPCs','Online','Weapons','Story','Graphics','Economy','Map','AI','Stealth','Combat','Driving','Wildlife'];
+const TP=[
+  {t:'ATM Hacking Minigame via Smartphone',d:'Alleged leaked design doc describes proximity-based ATM hacking. Low-risk alternative income distinct from armed robbery.'},
+  {t:'Parkour and Free-Running System Upgraded',d:'Trailer 2 background analysis shows vaulting, sliding under obstacles, and ledge-grabs. Job listings referencing "locomotion designer" support this.'},
+  {t:'Property Ownership with Dynamic Business Revenue',d:'Credible sources suggest businesses generate passive income influenced by the dynamic economy and NPC spending patterns.'},
+  {t:'Expanded Underwater Exploration',d:'2023 job listing referenced "underwater environment design." Enterable areas with treasure and coral reefs confirmed in Trailer 1.'},
+  {t:'Weather System Dynamically Affects Gameplay',d:'Rain reduces tire grip, fog limits NPC detection range, storm surges can temporarily flood coastal areas in the Keys.'},
+  {t:'Companion AI Pathfinding in Dev Clips',d:'Dev clip backgrounds show NPC pathfinding mirroring the player during non-combat sequences. Mission partner AI significantly upgraded.'},
+  {t:'Drug Manufacturing Side Business Chain',d:'Alleged leaked mission structure describes optional drug manufacturing — sourcing, processing, and distribution as optional side businesses.'},
+  {t:'Most Extensive Vehicle Customisation in GTA History',d:'Job listings referencing "livery artists" and "vehicle personalization systems" suggest the most expansive customisation system in GTA history.'},
+  {t:'Fishing Minigame in Leonida Keys',d:'Leaked content references fishing in the Keys. Multiple rod types and fish species referenced in data extract. Saltwater distinct from freshwater.'},
+  {t:'Melee Combat System Overhauled',d:'Animation datamine reveals reworked melee — directional attacks, counter windows, environmental takedowns, contextual grappling.'},
+  {t:'In-Game Social Media Platform',d:'Dev clip backgrounds show in-game social media. Player activity can go viral, affecting reputation, gang dynamics, and unlocking mission chains.'},
+  {t:'Casino Operations and Gambling in Vice City',d:'Job listings referencing "casino game designer" suggest playable gambling — poker, blackjack, slots — in Vice City casinos and underground dens.'},
+  {t:'Boat Mechanics Significantly Upgraded',d:"Vice City's extensive waterway network. Multiple boat types, wake physics, underwater hull visibility confirmed in Trailer 1."},
+  {t:'Dynamic Day-Night NPC Behavior Cycles',d:'Dev clip analysis shows NPCs behaving differently at different times — street vendors pack up at night, bars fill after dark.'},
+  {t:'Significantly More Enterable Buildings',d:'Rockstar statements confirm far more enterable buildings than GTA V — restaurants, stores, apartments, offices all explorable.'},
+  {t:'Lucia and Jason Trust System',d:'Official materials confirm relationship dynamics affect gameplay. Trust built or broken through decisions carries real narrative consequences.'},
+  {t:'Wildlife Hunting and Poaching System',d:'Confirmed via official chart and POACH org reference. Hunting for boar, alligator, and bobcat in Grassrivers with dedicated mechanics.'},
+  {t:'Customisable Safehouses and Player Apartments',d:'LinkedIn profiles referencing "player space design" suggest customisable safehouses.'},
+  {t:'Upgraded Smartphone Mission and Contact System',d:'Rebuilt contact/mission system — messages, calls, and social media all accessible via in-game phone with real-time notifications.'},
+  {t:'Street Racing Culture and Organised Race Events',d:'Port Gellhorn associated with "drag racing scene." Organised street racing circuits with betting and criminal faction involvement.'},
+];
+function sr(s){let x=Math.sin(s+1)*1e4;return x-Math.floor(x)}
+const BASE=[
+  {id:0,title:'The Sep 2022 Hack — 90 Authentic Dev Clips',status:'confirmed',cat:'Gameplay',d:"Arion Kurtaj of Lapsus$ uploaded ~90 in-development clips from Rockstar's internal Slack. The only large-scale GTA 6 leak Rockstar officially confirmed as authentic.",src:'Lapsus$ / GTAForums',date:'Sep 2022',cred:100,tags:['Story','Map','Characters']},
+  {id:1,title:'Lucia Caminos — First Female GTA Protagonist',status:'confirmed',cat:'Characters',d:'Revealed in the 2022 hack, confirmed Trailer 1. Begins story emerging from Leonida Penitentiary.',src:'Rockstar Official',date:'Dec 2023',cred:100,tags:['Lucia','Story']},
+  {id:2,title:'Jason Duval — Named in Trailer 2',status:'confirmed',cat:'Characters',d:"Officially named in Trailer 2. Background connects to Leonida's smuggling networks. Bonnie & Clyde duo dynamic confirmed.",src:'Trailer 2',date:'May 2025',cred:100,tags:['Jason','Story']},
+  {id:3,title:'November 19, 2026 — Official Release Date',status:'confirmed',cat:'Gameplay',d:'Confirmed via Rockstar Newswire, website overhaul, Take-Two financials, Xbox Title ID datamine, and live pre-orders.',src:'Rockstar Official',date:'Nov 2025',cred:100,tags:['Gameplay']},
+  {id:4,title:'GTA 6 Budget: $1–1.5 Billion Confirmed',status:'confirmed',cat:'Gameplay',d:'Take-Two CEO Strauss Zelnick confirmed the record budget on May 2026 earnings call.',src:'Take-Two Earnings',date:'May 2026',cred:100,tags:['Gameplay']},
+  {id:5,title:'Summer 2026 Marketing Campaign Confirmed via SEC 10-K',status:'confirmed',cat:'Gameplay',d:'Take-Two SEC 10-K filing confirms GTA 6 marketing details coming "this summer." Pre-orders and Trailer 3 expected late June/July.',src:'SEC 10-K Filing',date:'May 2026',cred:100,tags:['Gameplay']},
+  {id:6,title:'Physical Disc Edition Confirmed for Nov 19',status:'confirmed',cat:'Gameplay',d:'Take-Two CEO confirmed GTA 6 ships with a physical disc edition on November 19, 2026.',src:'Take-Two Earnings',date:'May 2026',cred:100,tags:['Gameplay']},
+  {id:7,title:'Hank Williams Jr. 1985 Song in GTA VI',status:'confirmed',cat:'Audio',d:'Songwriter Bobby Keel confirmed on Facebook that his song will feature in GTA VI.',src:'Bobby Keel / Facebook',date:'Apr 2026',cred:92,tags:['Audio','Story']},
+  {id:8,title:'Prone Crawling — New Stealth Mechanic',status:'confirmed',cat:'Stealth',d:'Visible in Trailer 2. Characters can go fully prone, crawling under obstacles.',src:'Trailer 2',date:'May 2025',cred:100,tags:['Stealth','Gameplay']},
+  {id:9,title:'Zip Ties and Human Shields Confirmed',status:'confirmed',cat:'Gameplay',d:'Trailer 2 shows characters restraining NPCs with zip ties and using them as human shields.',src:'Trailer 2',date:'May 2025',cred:99,tags:['Gameplay','Combat']},
+  {id:10,title:'Six-Star Wanted System Reworked',status:'confirmed',cat:'Gameplay',d:'Returns with smarter escalation. Local police to state troopers to military. NPCs call tips on smartphones.',src:'Trailer 2 + Analysis',date:'May 2025',cred:98,tags:['Gameplay']},
+  {id:11,title:'200+ Vehicles with Fully Interactive Interiors',status:'confirmed',cat:'Vehicles',d:'Over 200 confirmed vehicles. Every vehicle features working interior details.',src:'Official Materials',date:'2025',cred:96,tags:['Vehicles','Graphics']},
+  {id:12,title:'Ray-Traced Global Illumination Confirmed',status:'confirmed',cat:'Graphics',d:'Ray-traced GI in both trailers — reflections in car paint, puddles, building glass.',src:'Technical Analysis',date:'2025',cred:96,tags:['Graphics']},
+  {id:13,title:'Strand-Based Hair Physics Confirmed',status:'confirmed',cat:'Physics',d:'Individual strand-based hair simulation. Responds to wind, water, and movement.',src:'Technical Analysis',date:'2025',cred:95,tags:['Physics','Graphics']},
+  {id:14,title:'Raccoon in Trash — Ambient Wildlife AI',status:'confirmed',cat:'AI/NPCs',d:'A raccoon rummaging through trash in Trailer 2. Ambient wildlife AI across Vice City confirmed.',src:'Trailer 2',date:'May 2025',cred:100,tags:['AI/NPCs','Wildlife']},
+  {id:15,title:'Port Gellhorn — Confirmed Second Major City',status:'confirmed',cat:'Map',d:'"Port Gellhorn Police Department" on a police car in Trailer 1. Industrial second city with drag racing scene.',src:'Trailer 1 Analysis',date:'Dec 2023',cred:98,tags:['Map','Leonida']},
+  {id:16,title:'Ambrosia — Named Upscale District',status:'confirmed',cat:'Map',d:'Officially named in Rockstar screenshots. Wealthy coastal enclave adjacent to Vice City.',src:'Official Screenshots',date:'May 2025',cred:97,tags:['Map','Vice City']},
+  {id:17,title:'Leonida Keys — Story-Relevant Region',status:'confirmed',cat:'Map',d:"Jason's character bio: ended up in the Keys. Turquoise water, bridge crossings, and resort towns.",src:'Rockstar Character Bio',date:'May 2025',cred:100,tags:['Map','Leonida']},
+  {id:18,title:'Grassrivers — Everglades Region Confirmed',status:'confirmed',cat:'Map',d:'Confirmed via official materials. Everglades-inspired wetland with alligators, hunting, and POACH org.',src:'Official + Community',date:'2025',cred:98,tags:['Map','Wildlife']},
+  {id:19,title:'Boobie Ike — Confirmed Supporting Character',status:'confirmed',cat:'Characters',d:'Confirmed in official materials. Runs a criminal empire bridging Vice City entertainment and underworld.',src:'Official Materials',date:'May 2025',cred:100,tags:['Characters','Story']},
+  {id:20,title:'Bike Rental Kiosk Animation — Animator Demo Reel',status:'credible',cat:'Animation',d:"Former Rockstar animator's reel shows bike kiosk mounting/dismounting in Vice City.",src:'Animator Demo Reel',date:'Dec 2025',cred:84,tags:['Gameplay','Animation']},
+  {id:21,title:'Dynamic NPC Economy and Daily Schedules',status:'credible',cat:'AI/NPCs',d:'Credible sources suggest NPCs have full daily schedules and jobs feeding into a dynamic economy.',src:'Dev Clip Analysis',date:'2022–2025',cred:76,tags:['AI/NPCs','Economy']},
+  {id:22,title:'Leonida Estimated ~Twice Size of GTA V Map',status:'credible',cat:'Map',d:"3D reconstruction by fan Robert Luxemburg suggests Leonida is nearly twice GTA V's map.",src:'Fan 3D Reconstruction',date:'May 2026',cred:80,tags:['Map','Leonida']},
+  {id:23,title:'Trailer 3 Expected Late June / July 2026',status:'credible',cat:'Gameplay',d:'Multiple analysts expect Trailer 3 shortly before pre-orders begin.',src:'Industry Analysis',date:'Jun 2026',cred:78,tags:['Gameplay']},
+  {id:24,title:'In-Game Social Media Platform',status:'rumored',cat:'Gameplay',d:'Rumored from dev clip backgrounds. Player activity goes viral, affecting reputation and mission chains.',src:'Community Analysis',date:'2022–2025',cred:52,tags:['Gameplay','Economy']},
+  {id:25,title:'State of Gloriana — Second State on License Plates',status:'rumored',cat:'Map',d:'License plates reading "State of Gloriana" spotted in background vehicles at 4K.',src:'Frame Analysis',date:'Oct 2025',cred:58,tags:['Map']},
+  {id:26,title:'PC Launch Day Alongside Console — DEBUNKED',status:'debunked',cat:'Gameplay',d:'Multiple fake leaks claimed simultaneous PC launch. Rockstar lists only PS5 and Xbox Series X|S.',src:'Fan Fabrication',date:'Various',cred:4,tags:['Gameplay']},
+  {id:27,title:'Third Playable Protagonist — DEBUNKED',status:'debunked',cat:'Characters',d:'No credible source has produced evidence of a third protagonist. All official materials reference only Lucia and Jason.',src:'Fan Speculation',date:'Various',cred:6,tags:['Characters']},
+];
+function mkL(i){
+  const s=i*7+13,r=n=>sr(s+n);
+  const status=ST[Math.floor(r(0)*ST.length)],cat=CATS[Math.floor(r(1)*CATS.length)],src=SRCS[Math.floor(r(2)*SRCS.length)];
+  const[cm,cx]=CR[status],cred=Math.floor(cm+r(3)*(cx-cm));
+  const yr=2022+Math.floor(r(4)*4),mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor(r(5)*12)];
+  const tpl=TP[i%TP.length];
+  const ts=Math.floor(r(7)*TG.length);
+  return{id:i+BASE.length,title:`[${cat}] ${tpl.t} — Entry #${i+100}`,status,cat,d:tpl.d+` (GTA6-${(i+1000).toString().padStart(5,'0')} | ${src} | ${mo} ${yr})`,src,date:`${mo} ${yr}`,cred,tags:[TG[ts%TG.length],TG[(ts+4)%TG.length]]};
+}
+const ALL=[...BASE];for(let i=0;i<9972;i++)ALL.push(mkL(i));
+let lkFV='all',lkSV='c',lkQV='',lkNV=50;
+function lkGet(){
+  let l=ALL.filter(x=>(lkFV==='all'||x.status===lkFV)&&(!lkQV.trim()||(x.title||'').toLowerCase().includes(lkQV)||(x.d||'').toLowerCase().includes(lkQV)||(x.cat||'').toLowerCase().includes(lkQV)));
+  if(lkSV==='c')l.sort((a,b)=>b.cred-a.cred);
+  else if(lkSV==='n')l.sort((a,b)=>b.id-a.id);
+  else if(lkSV==='o')l.sort((a,b)=>a.id-b.id);
+  else l.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+  return l;
+}
+function lkR(){
+  const fl=lkGet(),show=Math.min(lkNV,fl.length);
+  document.getElementById('LKG').innerHTML=fl.slice(0,show).map(l=>{
+    const clr=SC[l.status];
+    const tags=(l.tags||[]).map(t=>`<span>${t}</span>`).join('')+`<span>${l.cat}</span>`;
+    return`<div class="lkc"><div class="badge ${SS[l.status]}">${SL[l.status]}</div><h3>${l.title}</h3><div class="lktg">${tags}</div><p>${l.d}</p><div class="cb"><div class="cbt"><div class="cbf" style="width:${l.cred}%;background:${clr}"></div></div><span class="cpc" style="color:${clr}">${l.cred}%</span></div><div class="lkm"><span>${l.src}</span><span>${l.date}</span></div></div>`;
+  }).join('');
+  document.getElementById('LKS').textContent=show.toLocaleString();
+  document.getElementById('LKT').textContent=fl.length.toLocaleString();
+  const pct=Math.min(100,Math.round(show/fl.length*100));
+  document.getElementById('PF').style.width=pct+'%';
+  const rem=fl.length-show;
+  document.getElementById('LMBT').textContent=rem>0?`Load 50 More (${rem.toLocaleString()} remaining)`:'All Loaded';
+  document.getElementById('LMPG').textContent=`${show.toLocaleString()} / ${fl.length.toLocaleString()} loaded`;
+}
+function lkF(f,btn){lkFV=f;lkNV=50;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');lkR()}
+function lkS(){lkQV=document.getElementById('SRCH').value.toLowerCase();lkNV=50;lkR()}
+function lkO(v){lkSV=v;lkNV=50;lkR()}
+function lkM(){lkNV+=50;lkR()}
+lkR();
+
+// LIVE FEED
+async function fetchLive(){
+  const btn=document.getElementById('FETCH-BTN'),txt=document.getElementById('FB-TEXT'),st=document.getElementById('FETCH-STATUS');
+  const topic=document.getElementById('TOPIC-SEL').value;
+  btn.disabled=true;
+  txt.innerHTML='<span class="spin">&#8635;</span> Scraping...';
+  st.textContent='Contacting Claude AI...';
+  document.getElementById('LIVE-RESULTS').innerHTML=`<div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);padding:2rem;text-align:center;letter-spacing:.12em;text-transform:uppercase">Fetching latest intelligence on: "${topic}"...</div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        system:`You are a GTA 6 intelligence analyst for the LeakStar fan site. Search the web for the latest news, leaks, and rumors about: "${topic}". Return ONLY a valid JSON array (no markdown, no backticks) of 6-8 objects with exactly these fields: title (string), category (string from: Confirmed/Credible/Rumored/Breaking/Official/Analysis), credibility (integer 0-100), summary (2-3 sentence summary), source (string), date (string). Be factual and based on real search results. No preamble, just the JSON array.`,
+        messages:[{role:'user',content:`Search for the very latest GTA 6 information about: ${topic}. Return JSON array only.`}]
+      })
+    });
+    const data=await res.json();
+    const fullText=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    let items=[];
+    try{
+      const clean=fullText.replace(/```json|```/g,'').trim();
+      const start=clean.indexOf('['),end=clean.lastIndexOf(']');
+      if(start>=0&&end>start)items=JSON.parse(clean.substring(start,end+1));
+    }catch(e){
+      items=[{title:'Search completed — results being processed',category:'Analysis',credibility:50,summary:fullText.substring(0,300),source:'Claude AI',date:new Date().toLocaleDateString()}];
+    }
+    const catColor={Confirmed:'#4ADE80',Official:'#4ADE80',Credible:'#60A5FA',Rumored:'#C8A96E',Breaking:'#F87171',Analysis:'#C084FC'};
+    document.getElementById('LIVE-RESULTS').innerHTML=items.map(item=>{
+      const cc=catColor[item.category]||'#C8A96E';
+      return`<div class="feed-item">
+        <div class="fi-source"><span style="color:${cc}">${item.category||'Leak'}</span><span style="color:var(--muted2)">${item.source||'Web'}</span></div>
+        <div class="fi-title">${item.title||'Untitled'}</div>
+        <div class="fi-body">${item.summary||''}</div>
+        <div class="fi-meta">
+          <span style="color:${cc}">Credibility: ${item.credibility||'?'}%</span>
+          <span>${item.date||'Recent'}</span>
+          <div class="cbt" style="width:100px;height:1px;display:inline-block;vertical-align:middle;margin-left:.5rem"><div class="cbf" style="width:${item.credibility||50}%;background:${cc}"></div></div>
+        </div>
+      </div>`;
+    }).join('');
+    st.textContent=`${items.length} results fetched`;
+  }catch(err){
+    document.getElementById('LIVE-RESULTS').innerHTML=`<div class="feed-item"><div class="fi-source"><span style="color:var(--red)">Error</span></div><div class="fi-title">Scrape failed — API key required</div><div class="fi-body">The live scraper uses the Claude API with web search. To enable live scraping, an Anthropic API key with web search access is required. The site works fully offline with the 10,000+ pre-loaded leaks database. Error: ${err.message}</div></div>`;
+    st.textContent='Error — see results';
+  }
+  btn.disabled=false;
+  txt.innerHTML='Scrape Latest Leaks';
+}
+
+// MAP
+const MLOCS=[
+  {n:'Vice City',type:'Major City',lat:25.762,lng:-80.192,st:'confirmed',real:'Based on Miami, FL',desc:"The crown jewel of Leonida. Neon-soaked streets, luxury condos, art deco hotels, beaches, high-rise downtown, canals, and crime.",facts:{Size:'Larger than GTA V Los Santos',Districts:'Downtown, Beach, Port, Suburbs',Waterways:'Extensive canal network',Confirmed:'All trailers + Official'}},
+  {n:'Leonida Keys',type:'Island Chain',lat:24.713,lng:-81.0,st:'confirmed',real:'Based on Florida Keys',desc:"Confirmed in Jason's character bio. Sun-bleached islands on long ocean bridges. Smuggling routes, luxury marinas, coral reefs.",facts:{Access:'Long ocean bridges',Activities:'Smuggling, boating, fishing',Confirmed:'Jason character bio'}},
+  {n:'Grassrivers',type:'Wetlands Region',lat:25.2,lng:-80.8,st:'confirmed',real:'Based on Everglades',desc:'Vast subtropical wetland with swamps, marshlands, cypress forests. Home to alligators, the POACH organisation, hunting, and fishing.',facts:{Wildlife:'Alligators, boars, bobcats',Faction:'POACH poaching org',Activities:'Hunting, fishing, strangers'}},
+  {n:'Port Gellhorn',type:'Industrial City',lat:30.4,lng:-87.2,st:'confirmed',real:'Leonida Panhandle',desc:'Confirmed via "Port Gellhorn Police Department" on a police car in Trailer 1. Industrial second city with deep-water port and drag racing scene.',facts:{Confirmed:'Trailer 1 police car decal',Scene:'Drag racing culture',Economy:'Industrial / port trade'}},
+  {n:'Ambrosia',type:'Upscale District',lat:25.9,lng:-80.12,st:'confirmed',real:'Palm Beach / Naples inspired',desc:'Officially named in Rockstar screenshots. Wealthy coastal enclave with gated communities, yacht clubs, and luxury architecture.',facts:{Confirmed:'Official screenshots',Character:'Old money, luxury crime'}},
+  {n:'Mount Kalaga',type:'Highland Region',lat:28.5,lng:-82.5,st:'leaked',real:'Interior Highlands',desc:"Datamined and referenced in leaked data. Leonida's elevated highland region — forested mountains with lakes, rivers, and remote terrain.",facts:{Source:'Datamine / community map',Wildlife:'Bears, panthers (rumored)',Activities:'Freshwater fishing, hunting'}},
+  {n:'Ocean Beach',type:'Beach District',lat:25.77,lng:-80.13,st:'confirmed',real:'South Beach, Miami',desc:'Bustling beachfront visible in Trailer 1. Art deco hotels, boardwalk shops, and the iconic Vice City beach atmosphere.',facts:{Confirmed:'Trailer 1 footage',Aesthetic:'Art deco + neon + sand'}},
+  {n:'Leonida Penitentiary',type:'Prison',lat:26.1,lng:-81.5,st:'confirmed',real:'Florida State Prison region',desc:"Officially mentioned in Lucia's character bio. Story begins with her release. One of the few specifically named locations in official materials.",facts:{Confirmed:'Lucia character bio',Role:'Story start point'}},
+  {n:'Kelly County',type:'Rural County',lat:29.1,lng:-82.1,st:'leaked',real:'Rural Florida Interior',desc:'Rural communities with diverse wildlife, dirt tracks, and sprawling agricultural landscapes.',facts:{Source:'LeonidaExplorer / community',Activities:'Hunting, ranch work'}},
+  {n:'Key Lento',type:'Island Town',lat:24.5,lng:-81.8,st:'leaked',real:'Key West inspired',desc:'Named location identified in the latest mapping project update. Southernmost accessible area of the Keys.',facts:{Source:'GTA Mapping Discord update',Activities:'Smuggling, boating, fishing'}},
+  {n:'Mariana County',type:'County',lat:27.5,lng:-81.8,st:'leaked',real:'Central Florida',desc:'Named in the latest mapping project update. Central county spanning diverse terrain — suburban sprawl to open countryside.',facts:{Source:'GTA Mapping Discord update',Terrain:'Suburban, countryside'}},
+  {n:'Nightlife Quarter',type:'Entertainment District',lat:25.85,lng:-80.2,st:'leaked',real:'Wynwood / Ybor City',desc:"Leaked district within Vice City. Dense nightclubs, street art, underground entertainment, and Vice City's music industry hub.",facts:{Source:'Community / frame analysis',Vibe:'Nightlife, music, crime'}},
+];
+document.getElementById('LOCG').innerHTML=MLOCS.map(l=>{
+  const dc=l.st==='confirmed'?'background:var(--green)':l.st==='leaked'?'background:var(--gold)':'background:var(--muted)';
+  const stc=l.st==='confirmed'?'var(--green)':l.st==='leaked'?'var(--gold)':'var(--muted)';
+  const stl=l.st==='confirmed'?'Confirmed':l.st==='leaked'?'Leaked':'Rumored';
+  return`<div style="background:var(--bg3);padding:1.6rem;position:relative;overflow:hidden;transition:background .18s;cursor:pointer;border-bottom:1px solid var(--line)" onclick="go('map')" onmouseover="this.style.background='var(--bg4)'" onmouseout="this.style.background='var(--bg3)'">
+    <div style="position:absolute;top:1.2rem;right:1.2rem;width:6px;height:6px;border-radius:50%;${dc}"></div>
+    <div style="font-family:var(--sans);font-size:.95rem;font-weight:600;color:var(--t);margin-bottom:.15rem">${l.n}</div>
+    <div style="font-family:var(--mono);font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.45rem">${l.real}</div>
+    <div style="font-size:.74rem;color:var(--muted);line-height:1.62;margin-bottom:.55rem;font-weight:300">${l.desc.substring(0,100)}...</div>
+    <div style="font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:${stc}">${stl}</div>
+  </div>`;
+}).join('');
+
+function initMap(){
+  const wrap=document.getElementById('MAP-SVG-WRAP');
+  const W=wrap.offsetWidth||900,H=600;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 900 600');
+  svg.setAttribute('width','100%');svg.setAttribute('height','100%');
+  svg.style.cssText='display:block;background:#09090B';
+  wrap.appendChild(svg);
+  function el(tag,attrs,parent){
+    const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const[k,v] of Object.entries(attrs))e.setAttribute(k,v);
+    if(parent)parent.appendChild(e);return e;
+  }
+  const defs=el('defs',{},svg);
+  const glow=el('filter',{id:'glow'},defs);
+  el('feGaussianBlur',{stdDeviation:'3',result:'blur'},glow);
+  el('feMerge',{},glow).innerHTML='<feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/>';
+
+  // Grid
+  const pat=el('pattern',{id:'g',x:'0',y:'0',width:'80',height:'80',patternUnits:'userSpaceOnUse'},defs);
+  el('path',{d:'M 80 0 L 0 0 0 80',fill:'none',stroke:'rgba(255,255,255,0.03)','stroke-width':'0.5'},pat);
+  el('rect',{x:0,y:0,width:900,height:600,fill:'#09090B'},svg);
+  el('rect',{x:0,y:0,width:900,height:600,fill:'url(#g)'},svg);
+
+  // Ocean
+  el('rect',{x:0,y:0,width:900,height:600,fill:'#0A1628',opacity:'.7'},svg);
+
+  // Land
+  el('path',{
+    d:`M 120,40 C 140,35 200,30 280,32 C 360,34 440,38 520,36 C 600,34 680,38 760,45 C 800,48 840,52 870,60 L 870,120 C 855,125 840,130 820,135 C 790,142 760,148 730,152 C 700,156 670,158 650,162 C 630,166 615,172 600,178 C 585,184 572,192 558,200 C 544,208 530,218 516,228 C 500,240 484,254 468,266 C 452,278 436,290 420,302 C 404,314 390,326 376,340 C 362,354 348,368 336,382 C 324,396 312,410 302,422 C 292,434 284,446 278,456 C 272,466 268,474 264,482 C 260,490 258,498 254,504 C 250,510 246,516 240,520 C 234,524 228,526 220,526 C 212,526 204,524 196,520 C 188,516 180,510 174,502 C 168,494 164,484 162,474 C 160,464 160,452 162,440 L 168,396 C 160,408 152,420 146,434 C 140,448 136,462 134,476 C 132,490 132,502 134,512 C 136,522 140,530 146,536 C 152,542 160,546 168,548 C 176,550 185,550 193,548 C 201,546 209,542 216,536 C 222,530 228,522 233,512 C 238,502 242,490 245,478 C 247,470 248,461 248,452 C 252,440 256,428 262,416 C 268,404 276,392 284,382 C 300,358 318,336 332,316 C 350,292 368,270 384,250 C 400,230 416,212 432,196 C 448,180 464,166 480,154 C 496,142 512,132 528,124 C 544,116 560,110 576,106 C 592,102 608,100 624,100 C 640,100 654,102 668,106 C 680,110 690,116 698,124 L 700,130 C 710,138 718,148 724,158 C 730,168 734,178 736,188 C 738,198 738,208 736,218 C 734,226 730,234 724,240 C 718,246 710,250 702,252 C 694,254 686,254 678,252 C 670,250 662,246 656,240 C 648,234 642,226 636,218 C 630,210 624,202 618,196 C 612,190 606,186 600,184 C 594,182 588,182 582,184 C 576,186 570,190 564,196 C 558,202 552,210 548,218 C 544,226 540,236 538,246 C 536,256 534,268 532,280 C 530,292 528,304 526,316 L 524,328 C 522,342 520,356 520,370 C 520,384 520,398 522,410 C 524,422 526,434 528,444 C 530,454 530,462 528,470 C 526,478 522,484 516,488 C 510,492 502,494 494,494 C 486,494 478,492 470,488 C 462,484 456,478 450,470 C 444,462 440,452 436,442 L 430,430 C 418,408 404,386 388,366 C 372,346 356,328 340,312 C 326,298 312,286 300,276 C 288,266 278,258 270,252 C 262,246 256,242 250,240 L 240,236 C 228,232 216,230 204,230 C 192,230 180,232 168,236 C 156,240 144,246 134,254 C 124,262 114,272 106,284 C 98,296 92,310 88,324 C 84,338 82,352 80,366 L 76,380 C 72,396 68,412 66,428 C 64,444 62,460 60,476 C 58,492 56,508 54,522 L 50,540 L 30,540 L 30,40 Z`,
+    fill:'#1A2A1A',stroke:'#2A3A2A','stroke-width':'0.8'
+  },svg);
+
+  // City zones
+  const zones=[
+    {x:280,y:350,r:45,label:'VICE CITY',col:'#1E3A1E'},
+    {x:490,y:175,r:30,label:'PORT GELLHORN',col:'#1A2E1A'},
+    {x:210,y:440,r:25,label:'GRASSRIVERS',col:'#162814'},
+  ];
+  zones.forEach(z=>{
+    el('circle',{cx:z.x,cy:z.y,r:z.r,fill:z.col,stroke:'rgba(200,169,110,0.08)','stroke-width':'0.5'},svg);
+  });
+
+  // Roads
+  [
+    'M 490,175 L 380,230 L 310,290 L 280,350',
+    'M 280,350 L 250,400 L 235,450',
+    'M 280,350 L 220,380 L 180,420',
+    'M 120,40 L 200,120 L 280,200 L 310,290',
+  ].forEach(d=>{
+    el('path',{d,fill:'none',stroke:'#2A3A2A','stroke-width':'1.5','stroke-dasharray':'6,3'},svg);
+  });
+
+  // Pins
+  const PIN_LOCS=[
+    {n:'Vice City',x:280,y:350,st:'confirmed'},{n:'Grassrivers',x:210,y:440,st:'confirmed'},
+    {n:'Port Gellhorn',x:490,y:175,st:'confirmed'},{n:'Ambrosia',x:260,y:330,st:'confirmed'},
+    {n:'Ocean Beach',x:295,y:360,st:'confirmed'},{n:'Leonida Keys',x:155,y:530,st:'confirmed'},
+    {n:'Leonida Penitentiary',x:340,y:310,st:'confirmed'},{n:'Mount Kalaga',x:440,y:250,st:'leaked'},
+    {n:'Kelly County',x:420,y:200,st:'leaked'},{n:'Key Lento',x:135,y:552,st:'leaked'},
+    {n:'Mariana County',x:360,y:230,st:'leaked'},{n:'Nightlife Quarter',x:270,y:345,st:'leaked'},
+  ];
+
+  PIN_LOCS.forEach(loc=>{
+    const color=loc.st==='confirmed'?'#4ADE80':loc.st==='leaked'?'#C8A96E':'#6B6860';
+    const radius=loc.st==='confirmed'?7:6;
+    const pin=el('circle',{cx:loc.x,cy:loc.y,r:radius,fill:'rgba(9,9,11,0.9)',stroke:color,'stroke-width':'1.5',style:'cursor:pointer;transition:r 0.2s',filter:loc.st==='confirmed'?'url(#glow)':''},svg);
+    const isRight=loc.x<450;
+    const label=el('text',{
+      x:isRight?loc.x+radius+5:loc.x-radius-5,y:loc.y+1,
+      'text-anchor':isRight?'start':'end','dominant-baseline':'middle',
+      fill:color,'font-family':'Space Mono, monospace','font-size':'7','font-weight':'700',
+      'letter-spacing':'0.5',style:'cursor:pointer;user-select:none;text-transform:uppercase',opacity:'0.8'
+    },svg);
+    label.textContent=loc.n;
+
+    const locData=MLOCS.find(l=>l.n===loc.n);
+    function onPinClick(){
+      document.querySelectorAll('#MAP-SVG-WRAP circle[data-active]').forEach(c=>{c.removeAttribute('data-active');c.setAttribute('stroke-width','1.5')});
+      pin.setAttribute('data-active','1');pin.setAttribute('stroke-width','2.5');
+      pin.setAttribute('r',String(radius+2));setTimeout(()=>pin.setAttribute('r',String(radius)),300);
+      if(locData){
+        const stc=locData.st==='confirmed'?'var(--green)':locData.st==='leaked'?'var(--gold)':'var(--muted)';
+        const stl=locData.st==='confirmed'?'Confirmed':locData.st==='leaked'?'Leaked / Datamined':'Rumored';
+        const facts=Object.entries(locData.facts).map(([k,v])=>`<div class="mpf"><label>${k}</label><span>${v}</span></div>`).join('');
+        document.getElementById('MPANEL').innerHTML=`
+          <div style="font-family:var(--mono);font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:${stc};margin-bottom:.6rem;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:${stc};display:inline-block"></span>${stl}</div>
+          <div class="mpname">${locData.n}</div>
+          <div class="mptype">${locData.type}<br><span style="color:var(--muted);font-family:var(--sans);font-size:.75rem;font-weight:300;text-transform:none;letter-spacing:0">${locData.real}</span></div>
+          <div class="mpdesc">${locData.desc}</div>
+          <div class="mpfacts">${facts}</div>`;
+      }
+    }
+    pin.addEventListener('click',onPinClick);
+    label.addEventListener('click',onPinClick);
+    pin.addEventListener('mouseenter',()=>{pin.setAttribute('r',String(radius+2));label.setAttribute('opacity','1')});
+    pin.addEventListener('mouseleave',()=>{pin.setAttribute('r',String(radius));label.setAttribute('opacity','0.8')});
+  });
+
+  // County labels
+  const counties=[
+    {n:'VICE-DALE',x:290,y:390,op:0.14},{n:'MARIANA',x:320,y:230,op:0.12},
+    {n:'LEONARD',x:500,y:175,op:0.12},{n:'KELLY',x:490,y:290,op:0.12},
+    {n:'GRASSRIVERS',x:215,y:480,op:0.12},{n:'GATOR KEYS',x:150,y:560,op:0.15},
+    {n:'PANHANDLE',x:145,y:100,op:0.11},
+  ];
+  counties.forEach(c=>{
+    el('text',{x:c.x,y:c.y,'text-anchor':'middle',fill:`rgba(255,255,255,${c.op})`,'font-family':'Syne, sans-serif','font-size':'10','letter-spacing':'2','pointer-events':'none'},svg).textContent=c.n;
+  });
+
+  // Compass
+  const comp=el('g',{transform:'translate(860,46)',opacity:'0.6'},svg);
+  el('circle',{cx:0,cy:0,r:16,fill:'rgba(9,9,11,0.9)',stroke:'rgba(200,169,110,0.25)','stroke-width':'1'},comp);
+  el('path',{d:'M 0,-12 L 2.5,-3 L 0,-1 Z',fill:'#C8A96E'},comp);
+  el('path',{d:'M 0,-12 L -2.5,-3 L 0,-1 Z',fill:'rgba(200,169,110,0.35)'},comp);
+  el('path',{d:'M 0,12 L 2.5,3 L 0,1 Z',fill:'rgba(255,255,255,0.2)'},comp);
+  el('text',{x:0,y:-14,'text-anchor':'middle',fill:'rgba(200,169,110,0.8)','font-family':'Space Mono','font-size':'7','font-weight':'700'},comp).textContent='N';
+
+  el('text',{x:8,y:592,'font-family':'Space Mono, monospace','font-size':'6','fill':'rgba(200,169,110,0.2)','font-weight':'700','letter-spacing':'1'},svg).textContent='LEAKSTAR VI · STATE OF LEONIDA · COMMUNITY RECONSTRUCTION · NOT OFFICIAL';
+}
+
+rv();
+</script>
+</body>
+</html>
